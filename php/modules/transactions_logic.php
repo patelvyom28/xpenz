@@ -53,12 +53,18 @@ function xpenz_fetch_transactions_data(PDO $pdo, int $user_id, array $source): a
         $params[':category'] = $category_filter;
     }
     if (!empty($start_date) && !empty($end_date)) {
-        $query .= " AND DATE(created_at) BETWEEN :start_date AND :end_date";
+        $query .= " AND DATE(COALESCE(NULLIF(transaction_date, '0000-00-00'), created_at)) BETWEEN :start_date AND :end_date";
         $params[':start_date'] = $start_date;
+        $params[':end_date'] = $end_date;
+    } elseif (!empty($start_date)) {
+        $query .= " AND DATE(COALESCE(NULLIF(transaction_date, '0000-00-00'), created_at)) >= :start_date";
+        $params[':start_date'] = $start_date;
+    } elseif (!empty($end_date)) {
+        $query .= " AND DATE(COALESCE(NULLIF(transaction_date, '0000-00-00'), created_at)) <= :end_date";
         $params[':end_date'] = $end_date;
     }
 
-    $query .= " ORDER BY created_at DESC, id DESC";
+    $query .= " ORDER BY COALESCE(NULLIF(transaction_date, '0000-00-00'), created_at) DESC, id DESC";
     $stmt = $pdo->prepare($query);
     $stmt->execute($params);
     $transactions = $stmt->fetchAll(PDO::FETCH_ASSOC);

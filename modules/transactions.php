@@ -298,6 +298,9 @@
 
 <?= render_mobile_nav('transactions', false) ?>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/date_validation.js?v=20261218"></script>
+<script src="../assets/js/xpenz_ajax.js"></script>
 <script>
     // Live Clock Updater
     function updateClock() {
@@ -582,8 +585,5 @@
         }, 500);
     }
 </script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../assets/js/date_validation.js?v=20261217"></script>
-<script src="../assets/js/xpenz_ajax.js"></script>
 </body>
 </html>

@@ -104,4 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $standard_cats = ['Food & Snacks', 'Bills & Utilities', 'Grocery', 'Shopping', 'Entertainment', 'Transport', 'Healthcare', 'EMI & Loans', 'Education', 'Rent', 'Other Expense', 'Salary', 'Freelance', 'Investments', 'Savings'];
 $curr_cat = $transaction['category'];
-$formatted_trans_date = date('Y-m-d', strtotime($transaction['created_at'] ?? $transaction['transaction_date']));
+$raw_trans_date = (!empty($transaction['transaction_date']) && $transaction['transaction_date'] !== '0000-00-00')
+    ? $transaction['transaction_date']
+    : ($transaction['created_at'] ?? 'now');
+$formatted_trans_date = date('Y-m-d', strtotime($raw_trans_date));

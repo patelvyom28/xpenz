@@ -998,8 +998,15 @@ async function xpenzSubmitSuggestion(event) {
     }
 }
 
-// 13. Auto-open modal if redirected with ?open_profile=1, ?open_password=1, or ?open_settings=1
+// 13. Relocate modals/toasts to document.body (avoids .top-header backdrop-filter stacking trap) and handle deep-links
 document.addEventListener("DOMContentLoaded", function() {
+    ["editProfileModal", "changePasswordModal", "settingsModal", "globalDeleteModal", "xpenzToastContainer"].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el && el.parentElement && el.parentElement !== document.body) {
+            document.body.appendChild(el);
+        }
+    });
+
     var urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get("open_profile") === "1" || window.location.hash === "#editProfile") {
         var modalEl = document.getElementById("editProfileModal");

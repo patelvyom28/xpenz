@@ -9,8 +9,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/style.css">
 
+    <?php if (!$is_print_mode): ?>
     <!-- External Theme Switcher Engine -->
     <script src="../assets/js/theme.js"></script>
+    <?php endif; ?>
 
     <style>
         /* Inner boxes hover lift effect (screen only) */
@@ -533,9 +535,9 @@
                     <div class="d-flex gap-2 align-items-center flex-wrap">
                         <?php if (!$is_print_mode): ?>
                             <select id="pnlYearSelect" class="form-select form-select-sm bg-dark border-secondary text-white flex-grow-1 flex-sm-grow-0" style="width: auto;">
-                                <?php $cur_y = (int)date('Y'); for ($y = $cur_y; $y >= $cur_y - 5; $y--): ?>
+                                <?php foreach ($available_years as $y): ?>
                                     <option value="<?= $y ?>" <?= (int)$selected_year === $y ? 'selected' : '' ?>>FY <?= $y ?></option>
-                                <?php endfor; ?>
+                                <?php endforeach; ?>
                             </select>
                         <?php endif; ?>
                         <?php if ($is_print_mode): ?>

@@ -14,8 +14,22 @@
     <!-- CSS Links -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/style.css?v=20261218">
     <script src="../assets/js/theme.js"></script>
+    <style>
+        .was-validated .form-control:valid,
+        .form-control.is-valid {
+            background-image: none !important;
+            padding-right: 14px !important;
+            border-color: var(--border-color) !important;
+            box-shadow: none !important;
+        }
+        .was-validated .form-control:valid:focus,
+        .form-control.is-valid:focus {
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
+        }
+    </style>
 </head>
 <body class="d-flex align-items-center justify-content-center vh-100">
 
@@ -139,6 +153,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 xpenzToast(data.message || 'Success!', 'success');
                 if (typeof onSuccess === 'function') onSuccess(data);
             } else {
+                form.classList.remove('was-validated');
                 showLoginAlert(data.message || 'Action failed.', 'danger');
                 xpenzToast(data.message || 'Action failed.', 'error');
                 if (data.step === 'send_otp') {

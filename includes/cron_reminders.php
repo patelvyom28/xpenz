@@ -6,12 +6,21 @@
  * Or included by application entry points.
  */
 
-require_once __DIR__ . '/../config/reminder_helper.php';
-
-// If called via web or CLI, execute check
 $is_cli = (php_sapi_name() === 'cli');
 
-// Allow optional user_id param if triggered via admin or web
+if (!$is_cli) {
+    require_once __DIR__ . '/../config/session.php';
+    if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
+        http_response_code(403);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['status' => 'error', 'message' => 'Forbidden: CLI or Administrator access required.']);
+        exit();
+    }
+}
+
+require_once __DIR__ . '/../config/reminder_helper.php';
+
+// Allow optional user_id param if triggered via admin or CLI
 $target_user_id = null;
 if (!$is_cli && isset($_GET['user_id'])) {
     $target_user_id = intval($_GET['user_id']);

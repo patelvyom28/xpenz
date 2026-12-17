@@ -59,7 +59,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Keep session synchronized
         $_SESSION['name'] = $name;
+        $_SESSION['user_name'] = $name;
         $_SESSION['email'] = $email;
+        $_SESSION['user_email'] = $email;
 
         // Calculate initials
         $words = explode(' ', trim($name));

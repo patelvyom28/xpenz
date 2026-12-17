@@ -25,10 +25,12 @@ $user_id = $_SESSION['user_id'];
 
 function xpenz_fetch_pnl_payload(PDO $pdo, int $user_id, int $selected_year): array {
     $pnl_stmt = $pdo->prepare("
-        SELECT type, category, SUM(amount) as total 
+        SELECT type, COALESCE(NULLIF(TRIM(category), ''), 'Other') AS category, SUM(amount) as total 
         FROM transactions 
-        WHERE user_id = :user_id AND YEAR(created_at) = :year 
-        GROUP BY type, category
+        WHERE user_id = :user_id
+          AND YEAR(COALESCE(NULLIF(transaction_date, '0000-00-00'), created_at)) = :year 
+        GROUP BY type, COALESCE(NULLIF(TRIM(category), ''), 'Other')
+        ORDER BY total DESC
     ");
     $pnl_stmt->execute([':user_id' => $user_id, ':year' => $selected_year]);
     $pnl_rows = $pnl_stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -60,6 +62,24 @@ function xpenz_fetch_pnl_payload(PDO $pdo, int $user_id, int $selected_year): ar
 
 // Filter Year & Print Mode
 $selected_year = isset($_GET['year']) ? max(1900, min(9999, intval($_GET['year']))) : (int)date('Y');
+$cur_y = (int)date('Y');
+$available_years = range($cur_y, $cur_y - 5);
+try {
+    $yr_stmt = $pdo->prepare("SELECT DISTINCT YEAR(COALESCE(NULLIF(transaction_date, '0000-00-00'), created_at)) AS yr FROM transactions WHERE user_id = :user_id ORDER BY yr DESC");
+    $yr_stmt->execute([':user_id' => $user_id]);
+    foreach ($yr_stmt->fetchAll(PDO::FETCH_COLUMN) as $db_yr) {
+        $db_yr_int = (int)$db_yr;
+        if ($db_yr_int >= 1900 && $db_yr_int <= 9999 && !in_array($db_yr_int, $available_years, true)) {
+            $available_years[] = $db_yr_int;
+        }
+    }
+} catch (\Throwable $e) {
+    // Fallback to default year range
+}
+if (!in_array($selected_year, $available_years, true)) {
+    $available_years[] = $selected_year;
+}
+rsort($available_years, SORT_NUMERIC);
 $is_print_mode = isset($_GET['mode']) && $_GET['mode'] === 'print';
 $year_query_param = isset($_GET['year']) ? '&year=' . intval($_GET['year']) : '';
 

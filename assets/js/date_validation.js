@@ -94,12 +94,8 @@
 
         const val = (input.value || '').trim();
 
-        // If field is empty
+        // If field is empty, let Bootstrap / HTML5 required validation handle it cleanly
         if (!val) {
-            if (isSubmitting && input.hasAttribute('required')) {
-                notifyDateError(input, DATE_ERROR_MSG);
-                return false;
-            }
             return true;
         }
 
