@@ -1,71 +1,13 @@
-<?php
-session_start();
-require_once '../config/db.php';
-
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../auth/login.php");
-    exit();
-}
-
-$user_id = $_SESSION['user_id'];
-$id = $_GET['id'] ?? null;
-
-if (!$id) {
-    header("Location: transactions.php");
-    exit();
-}
-
-// Fetch existing data
-$stmt = $pdo->prepare("SELECT * FROM transactions WHERE id = :id AND user_id = :user_id");
-$stmt->execute([':id' => $id, ':user_id' => $user_id]);
-$transaction = $stmt->fetch();
-
-if (!$transaction) {
-    header("Location: transactions.php");
-    exit();
-}
-
-$error = '';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $description = trim($_POST['title']);
-    $amount = trim($_POST['amount']);
-    $category = trim($_POST['category']);
-    $type = trim($_POST['type']);
-
-    if (empty($description) || empty($amount) || empty($category)) {
-        $error = "Please fill in all required fields.";
-    } else {
-        try {
-            $update_stmt = $pdo->prepare("UPDATE transactions SET description = :desc, amount = :amount, category = :category, type = :type WHERE id = :id AND user_id = :user_id");
-            $update_stmt->execute([
-                ':desc' => $description,
-                ':amount' => $amount,
-                ':category' => $category,
-                ':type' => $type,
-                ':id' => $id,
-                ':user_id' => $user_id
-            ]);
-
-            $_SESSION['msg'] = "Transaction updated successfully!";
-            $_SESSION['msg_type'] = "success";
-            header("Location: transactions.php");
-            exit();
-        } catch (PDOException $e) {
-            $error = "Database error: " . $e->getMessage();
-        }
-    }
-}
-?>
+<?php require_once __DIR__ . '/../php/modules/edit_transaction_logic.php'; ?>
 <!DOCTYPE html>
-<html lang="gu">
+<html lang="en" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Transaction - XPenz</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/style.css?v=20261218">
 </head>
 <body>
 
@@ -76,32 +18,57 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <a href="transactions.php" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-arrow-left me-1"></i> Back</a>
         </div>
 
-        <?php if (!empty($error)): ?>
-            <div class="alert alert-danger py-2"><?= htmlspecialchars($error) ?></div>
-        <?php endif; ?>
+        <div id="editTransAlert" class="alert py-2 <?= !empty($error) ? 'alert-danger' : 'd-none' ?>"><?= htmlspecialchars($error) ?></div>
 
-        <form method="POST">
+        <form id="editTransactionForm" method="POST" action="edit_transaction.php?id=<?= htmlspecialchars($id) ?>" class="needs-validation" novalidate>
+            <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token'] ?? ''; ?>">
             <div class="mb-3">
                 <label class="form-label">Type</label>
                 <select name="type" class="form-select" required>
                     <option value="income" <?= $transaction['type'] === 'income' ? 'selected' : '' ?>>Income</option>
                     <option value="expense" <?= $transaction['type'] === 'expense' ? 'selected' : '' ?>>Expense</option>
                 </select>
+                <div class="invalid-feedback">Please select a transaction type.</div>
             </div>
 
             <div class="mb-3">
                 <label class="form-label">Title / Description</label>
                 <input type="text" name="title" class="form-control" value="<?= htmlspecialchars($transaction['description']) ?>" required>
+                <div class="invalid-feedback">Please enter a valid description without special characters.</div>
             </div>
 
             <div class="mb-3">
                 <label class="form-label">Amount (₹)</label>
-                <input type="number" step="0.01" name="amount" class="form-control" value="<?= htmlspecialchars($transaction['amount']) ?>" required>
+                <input type="number" step="0.01" min="0.01" name="amount" class="form-control" value="<?= htmlspecialchars($transaction['amount']) ?>" required>
+                <div class="invalid-feedback">Please enter an amount greater than 0.</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Category</label>
+                <select name="category" class="form-select" required>
+                    <?php if (!in_array($curr_cat, $standard_cats)): ?>
+                        <option value="<?= htmlspecialchars($curr_cat) ?>" selected><?= htmlspecialchars($curr_cat) ?> (Current)</option>
+                    <?php endif; ?>
+                    <?php foreach ($standard_cats as $sc): ?>
+                        <option value="<?= htmlspecialchars($sc) ?>" <?= strcasecmp(trim($curr_cat), trim($sc)) === 0 ? 'selected' : '' ?>><?= htmlspecialchars($sc) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <div class="invalid-feedback">Please select a category.</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Payment Method</label>
+                <select name="payment_method" class="form-select" required>
+                    <option value="cash" <?= $transaction['payment_method'] === 'cash' ? 'selected' : '' ?>>Cash</option>
+                    <option value="online" <?= $transaction['payment_method'] === 'online' ? 'selected' : '' ?>>Online / Bank</option>
+                </select>
+                <div class="invalid-feedback">Please select a payment method.</div>
             </div>
 
             <div class="mb-4">
-                <label class="form-label">Category</label>
-                <input type="text" name="category" class="form-control" value="<?= htmlspecialchars($transaction['category']) ?>" required>
+                <label class="form-label">Transaction Date</label>
+                <input type="date" name="transaction_date" id="created_at" class="form-control" value="<?= htmlspecialchars($formatted_trans_date) ?>" min="1900-01-01" max="9999-12-31" required>
+                <div class="invalid-feedback">Please enter a valid 4-digit year date.</div>
             </div>
 
             <button type="submit" class="btn btn-primary w-100 py-2">
@@ -112,5 +79,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/date_validation.js?v=20261217"></script>
+<script src="../assets/js/validation.js?v=20261217"></script>
+<script src="../assets/js/xpenz_ajax.js"></script>
+<script>
+document.getElementById('editTransactionForm')?.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const form = this;
+    const btn = form.querySelector('button[type="submit"]');
+    const alertEl = document.getElementById('editTransAlert');
+    xpenzSetBtnLoading(btn, true, 'Updating...');
+
+    try {
+        const data = await xpenzAjax(form.getAttribute('action'), {
+            method: 'POST',
+            body: new FormData(form)
+        });
+        if (data.status === 'success') {
+            alertEl.className = 'alert alert-success py-2';
+            alertEl.textContent = data.message || 'Transaction updated successfully!';
+            xpenzToast(data.message || 'Transaction updated successfully!', 'success');
+        } else {
+            alertEl.className = 'alert alert-danger py-2';
+            alertEl.textContent = data.message || 'Failed to update transaction.';
+            xpenzToast(data.message || 'Failed to update transaction.', 'error');
+        }
+    } catch (err) {
+        alertEl.className = 'alert alert-danger py-2';
+        alertEl.textContent = 'Network error while updating transaction.';
+        xpenzToast('Network error while updating transaction.', 'error');
+    } finally {
+        xpenzSetBtnLoading(btn, false);
+    }
+});
+</script>
 </body>
 </html>

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/secrets.php';
 date_default_timezone_set('Asia/Kolkata');
 
 /**
@@ -10,8 +11,9 @@ function sendSMSNotification($toPhone, $message) {
     // CONFIGURATION SECTION (API CREDENTIALS)
     // -------------------------------------------------------------
     
+    global $secrets;
     // 1. Fast2SMS API Key (Active Indian Transactional Route)
-    $fast2smsApiKey = 'y6ZUre3HD8CGjMz5cwSQoNYkdKfvqgPatxJnsR9ET4WIVm0iOFsJ7GuP0iSacVyFhKkCUbwzgMBl8jZI'; 
+    $fast2smsApiKey = $secrets['FAST2SMS_API_KEY']; 
 
     // 2. Twilio API Credentials (Fallback/Testing)
     $twilioAccountSid = 'YOUR_TWILIO_ACCOUNT_SID';
@@ -72,7 +74,7 @@ function sendSMSNotification($toPhone, $message) {
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($data));
-        curl_setopt($ch, CURLOPT_USERPWD, "{$accountSid}:{$authToken}");
+        curl_setopt($ch, CURLOPT_USERPWD, "{$twilioAccountSid}:{$twilioAuthToken}");
 
         $response = curl_exec($ch);
         curl_close($ch);

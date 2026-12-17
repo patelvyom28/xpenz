@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../config/session.php';
 
 // Session all data clear
 $_SESSION = array();
@@ -20,6 +20,14 @@ if (ini_get("session.use_cookies")) {
 
 // Session (Destroy)
 session_destroy();
+
+if (xpenz_is_ajax()) {
+    xpenz_json_response([
+        'status' => 'success',
+        'message' => 'Logged out successfully.',
+        'redirect' => xpenz_url('auth/login.php')
+    ]);
+}
 
 // Return to Login
 header("Location: login.php");

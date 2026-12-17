@@ -1,14 +1,4 @@
-<?php
-// Maintain active session configuration (30 Days)
-ini_set('session.cookie_lifetime', 2592000);
-ini_set('session.gc_maxlifetime', 2592000);
-session_set_cookie_params(2592000);
-
-session_start();
-
-// Determine target page based on login state
-$redirect_target = isset($_SESSION['user_id']) ? 'home.php' : 'auth/login.php';
-?>
+<?php require_once __DIR__ . '/php/index_logic.php'; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>

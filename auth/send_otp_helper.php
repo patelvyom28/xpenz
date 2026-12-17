@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/secrets.php';
 // Include PHPMailer classes directly without Composer
 require_once __DIR__ . '/../PHPMailer/src/Exception.php';
 require_once __DIR__ . '/../PHPMailer/src/PHPMailer.php';
@@ -19,9 +20,10 @@ function sendEmailOTP($recipientEmail, $recipientName, $otpCode) {
         $mail->Host       = 'smtp.gmail.com';
         $mail->SMTPAuth   = true;
         
+        global $secrets;
         // SENDER CREDENTIALS
-        $mail->Username   = 'vyompatel996@gmail.com';
-        $mail->Password   = 'gbwkpssijouxbggg';
+        $mail->Username   = $secrets['SMTP_USERNAME'];
+        $mail->Password   = $secrets['SMTP_PASSWORD'];
         
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
         $mail->Port       = 587;
@@ -66,8 +68,9 @@ function sendEmailOTP($recipientEmail, $recipientName, $otpCode) {
  * Send OTP to User's 10-Digit Mobile Number via Fast2SMS API
  */
 function sendMobileSMSOTP($mobileNumber, $otpCode) {
+    global $secrets;
     // Fast2SMS API Key Configured
-    $apiKey = "y6ZUre3HD8CGjMz5cwSQoNYkdKfvqgPatxJnsR9ET4WIVm0iOFsJ7GuP0iSacVyFhKkCUbwzgMBl8jZI";
+    $apiKey = $secrets['FAST2SMS_API_KEY'];
 
     // Clean mobile number (Extracts last 10 digits)
     $cleanMobile = preg_replace('/[^0-9]/', '', $mobileNumber);

@@ -49,3 +49,9 @@
 [2026-09-14 20:57:51] To: 9328502155 | Msg: XPenz Daily Reminder: Please log your expenses and income for today on your dashboard. | Res: {"status_code":999,"message":"You need to complete one transaction of 100 INR or more before using API route."}
 [2026-09-14 20:57:58] To: 9106461042 | Msg: XPenz Daily Reminder: Please log your expenses and income for today on your dashboard. | Res: {"status_code":999,"message":"You need to complete one transaction of 100 INR or more before using API route."}
 [2026-09-14 20:58:04] To: 9925122930 | Msg: XPenz Daily Reminder: Please log your expenses and income for today on your dashboard. | Res: {"status_code":999,"message":"You need to complete one transaction of 100 INR or more before using API route."}
+[2026-10-26 18:56:42] SMS Triggered for 9712515799: XPenz Reminder: Your subscription 'Test Netflix Premium' payment of ₹649.00 is due in 2 days (28 Oct 2026).
+[2026-10-26 18:56:48] SMS Triggered for 9712515799: XPenz Reminder: Your Emi (HDFC Bank) 'Test Car Loan EMI' payment of ₹8,500.00 is due in 2 days (28 Oct 2026).
+[2026-10-26 18:56:53] SMS Triggered for 9712515799: XPenz Reminder: Your savings target 'Emergency Fund Goal' (₹50,000.00) completion date is in 1 day (27 Oct 2026).
+[2026-10-26 18:58:17] SMS Triggered for 9712515799: XPenz Reminder: Your subscription 'Test Netflix Premium' payment of ₹649.00 is due in 2 days (28 Oct 2026).
+[2026-10-26 18:58:23] SMS Triggered for 9712515799: XPenz Reminder: Your Emi (HDFC Bank) 'Test Car Loan EMI' payment of ₹8,500.00 is due in 2 days (28 Oct 2026).
+[2026-10-26 18:58:28] SMS Triggered for 9712515799: XPenz Reminder: Your savings target 'Emergency Fund Goal' (₹50,000.00) completion date is in 1 day (27 Oct 2026).
